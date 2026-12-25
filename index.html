@@ -123,4 +123,4 @@ function editRow(k,i){openModal('ویرایش اطلاعات','<div class="field
 function toast(msg){openModal('پیام سامانه','<p>'+msg+'</p><button onclick="closeModal()">متوجه شدم</button>')}
 document.getElementById('globalSearch').addEventListener('input',e=>{let q=e.target.value.toLowerCase();document.querySelectorAll('#view tbody tr').forEach(r=>r.style.display=r.innerText.toLowerCase().includes(q)?'':'none')});
 nav();go('dashboard');
-</script></body></html>
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="auth.js"></script><script>rentcarAuth.requireRole(['operator','admin']);</script></body></html>
