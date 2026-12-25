@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ورود و ثبت‌نام | رنت‌کار</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f7fb;font-family:Vazirmatn,Tahoma,sans-serif;color:#17233b;padding:20px}.card{width:min(100%,480px);background:white;border:1px solid #e4eaf3;border-radius:20px;padding:26px;box-shadow:0 12px 40px #17233b0d}h1{margin:0 0 6px;font-size:24px}.muted{color:#718096;font-size:13px;line-height:1.9}.tabs{display:flex;gap:8px;margin:20px 0}.tabs button{flex:1;background:#edf3ff;color:#1d4ed8;border:0;border-radius:10px;padding:11px;font:inherit;font-weight:700;cursor:pointer}.tabs button.active{background:#2563eb;color:white}.field{display:block;margin:13px 0;font-size:13px;font-weight:600}.field input,.field select{display:block;width:100%;margin-top:7px;border:1px solid #dce4ef;border-radius:10px;padding:12px;font:inherit;background:#fff}.primary{width:100%;border:0;border-radius:10px;padding:13px;background:#2563eb;color:white;font:inherit;font-weight:800;cursor:pointer;margin-top:12px}.msg{padding:11px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;line-height:1.8;margin-top:12px;display:none}.back{display:block;text-align:center;margin-top:18px;color:#2563eb;text-decoration:none;font-size:13px}
+</style></head><body><main class="card">
+<h1>سامانه اجاره خودرو</h1><p class="muted">برای ادامه وارد حساب شوید یا حساب جدید بسازید. نقش مالک و اجاره‌کننده جداگانه ثبت می‌شود.</p>
+<div class="tabs"><button id="loginTab" class="active" type="button" onclick="setMode('login')">ورود</button><button id="signupTab" type="button" onclick="setMode('signup')">ثبت‌نام</button></div>
+<form id="authForm">
+<div id="signupFields" hidden>
+<label class="field">نام و نام خانوادگی<input id="fullName" autocomplete="name"></label>
+<label class="field">شماره موبایل<input id="phone" inputmode="tel" placeholder="09..."></label>
+<label class="field">نوع حساب<select id="role"><option value="renter">اجاره‌کننده خودرو</option><option value="owner">مالک خودرو</option></select></label>
+</div>
+<label class="field">ایمیل<input id="email" type="email" autocomplete="email" required></label>
+<label class="field">رمز عبور<input id="password" type="password" minlength="8" autocomplete="current-password" required></label>
+<button class="primary" id="submitBtn" type="submit">ورود به حساب</button>
+</form><div class="msg" id="message" role="status"></div>
+<a class="back" href="portal.html">بازگشت به صفحه اصلی</a>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase-config.js"></script><script src="auth.js"></script>
+<script>
+let mode='login';
+function setMode(m){mode=m;document.getElementById('signupFields').hidden=m!=='signup';document.getElementById('loginTab').classList.toggle('active',m==='login');document.getElementById('signupTab').classList.toggle('active',m==='signup');document.getElementById('submitBtn').textContent=m==='login'?'ورود به حساب':'ساخت حساب';document.getElementById('password').autocomplete=m==='login'?'current-password':'new-password';show('');}
+function show(t){const el=document.getElementById('message');el.textContent=t;el.style.display=t?'block':'none';}
+document.getElementById('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=document.getElementById('submitBtn');btn.disabled=true;btn.textContent='لطفاً صبر کنید…';
+ try{
+  const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;
+  if(mode==='signup'){
+   const data=await rentcarAuth.signUp({email,password,fullName:document.getElementById('fullName').value.trim(),phone:document.getElementById('phone').value.trim(),role:document.getElementById('role').value});
+   show(data.session?'حساب ساخته شد. در حال انتقال…':'حساب ساخته شد. اگر تأیید ایمیل فعال باشد، ایمیل خود را بررسی کنید و سپس وارد شوید.');
+   if(data.session)setTimeout(()=>location.href='portal.html',900);
+  }else{
+   await rentcarAuth.signIn({email,password});location.href='portal.html';
+  }
+ }catch(err){show(err.message||'خطا در ارتباط با سامانه');}
+ finally{btn.disabled=false;btn.textContent=mode==='login'?'ورود به حساب':'ساخت حساب';}
+});
+</script></body></html>
